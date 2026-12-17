@@ -11,11 +11,77 @@
         "url": "https://github.com/narimanisakhanov-creator/orca-xlsx-editor",
         "ref": "main"
       },
-      "description": "Open and edit Excel workbooks in Orca with their formatting: fills, fonts, borders, number formats, merged cells, frozen panes and every sheet. Insert or delete rows and columns with formulas and references updated safely, search the whole workbook, and copy with formatting. Saves in place without touching the parts it did not edit. Hands a selection to an agent in your workspace as a Markdown table or TSV.",
+      "description": "Edit XLSX and XLSM files in Orca. Search across sheets, insert rows or columns, and copy a range as Markdown.",
       "categories": [
         "editors"
       ],
       "releases": [
+        {
+          "version": "1.1.6",
+          "commit": "fe1813eca7733ffec7662f3196cd69e09c5a029c",
+          "contentHash": "8e8897c645c2475851ea882da41a5adb78a8e5bbbd6441b6734c5a882a48db0f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "XLSX Editor",
+          "contributes": [
+            {
+              "kind": "customEditors",
+              "name": "Workbook",
+              "detail": ".xlsx, .xlsm"
+            }
+          ],
+          "capabilities": [
+            "agent:read",
+            "terminal:send"
+          ],
+          "fileTypes": [
+            "xlsx",
+            "xlsm"
+          ],
+          "editorFileTypes": [
+            "xlsx",
+            "xlsm"
+          ],
+          "images": {
+            "icon": {
+              "path": "images/icon.png",
+              "alt": "XLSX Editor",
+              "sha256": "e7c8035ce082ae1d23f9224187c0ff283ccf9c43587ff95d67c2f3444faea079",
+              "width": 256,
+              "height": 256
+            },
+            "cover": {
+              "path": "images/cover.png",
+              "alt": "A ledger workbook in the editor: painted header, banded rows with borders, currency and percentage columns, frozen panes, and the copy and export controls",
+              "sha256": "b76456fc3c655aa858d1cd32f1dd552f79e5acd1ff7f94856b9863e4a28d57aa",
+              "width": 1600,
+              "height": 1000
+            },
+            "screenshots": [
+              {
+                "path": "images/screenshot.png",
+                "alt": "A ledger with a painted header, alternating row fills, thin borders and formatted numbers",
+                "sha256": "4cbc74c2e754e655fef173a797e0258cc7a6c3bd7f67914b95cc1f06163f4453",
+                "width": 1369,
+                "height": 867
+              },
+              {
+                "path": "images/search.png",
+                "alt": "Workbook search selects Mint in Stock!A4, the first of two matches across the Stock and Transit sheets.",
+                "sha256": "aa453c4c5f194f6a73cb458f50e9d877c77cfc55f49cc68bf1c7e3e0154e105d",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "images/insert-row.png",
+                "alt": "A blank row now occupies row 4, Mint has moved to A5, and the formula recalculation warning is visible.",
+                "sha256": "0970710a0ddd38f77fb01c3e7eba3ec47abe6a71dcb4b8838b3c715adf2cdea1",
+                "width": 1600,
+                "height": 1000
+              }
+            ]
+          }
+        },
         {
           "version": "1.1.5",
           "commit": "cd9285b205f73c86bd20360984613423094832ba",
