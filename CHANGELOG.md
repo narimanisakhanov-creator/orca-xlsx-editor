@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.6
+
+Find a cell and copy a Markdown table: a clearer first run.
+
+- The catalog now has a shorter description and examples of workbook search and row insertion.
+- Both guides link to the HTTPS install page, separate development from installation, and explain full access, terminal hand-off and editing limits.
+- No changes to the editor, worker, permissions or minimum Orca version.
+
+Поиск ячейки и копирование таблицы в Markdown: обновлённый пример первого запуска.
+
+- В карточке — короткое описание и снимки поиска по книге и вставки строки.
+- Обе инструкции ведут на страницу установки по HTTPS. Разработка вынесена отдельно, описаны полный доступ, передача в терминал и ограничения правок.
+- Редактор, фоновый процесс, разрешения и минимальная версия Orca не изменились.
+
 ## 1.1.5
 
 Automatic UI language and a shorter README.

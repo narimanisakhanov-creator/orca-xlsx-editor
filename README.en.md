@@ -1,71 +1,73 @@
-<div align="center">
+[Русский](README.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-[Русская версия](README.md)
+# XLSX Editor for Orca
 
-<img src="./banner.png" alt="XLSX Editor — an Excel workbook editor in Orca" width="100%">
+Find a row on any sheet, correct a value, or copy a range as Markdown for an issue or report. The editor opens `.xlsx` and `.xlsm` workbooks in an Orca tab with the formatting from the file.
 
-<p>
-  <a href="https://github.com/narimanisakhanov-creator/orca-xlsx-editor/releases/latest"><img src="https://img.shields.io/github/v/release/narimanisakhanov-creator/orca-xlsx-editor?label=release&color=5f7f95" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/Orca-%E2%89%A51.4.248-58758a" alt="Orca 1.4.248 or newer">
-  <img src="https://img.shields.io/badge/formats-xlsx%20%2F%20xlsm-4f7c8a" alt="xlsx and xlsm formats">
-</p>
+**[Install XLSX Editor from the Orca catalog](https://orca.dev/plugins/narimanisakhanov-creator/orca-xlsx-editor)** · Orca desktop **1.4.248+** · [MIT](LICENSE)
 
-**An Excel workbook editor in Orca: the file's formatting, focused edits, and every untouched byte preserved.**
+## Install or update
 
-</div>
+1. On the plugin page, select **Open in Orca**. Check the publisher `narimanisakhanov-creator` and the **Full access** request. Install only if you trust the source.
+2. For manual installation, open **Settings → Plugins → Add marketplace**, enter `https://github.com/stablyai/orca-community-plugins.git` and ref `main`. Search for **XLSX Editor** and select **Install**. Skip adding the catalog if it is already there.
+3. For an update, open **Settings → Plugins → Updates** and select **Update**. If you see **Review update**, compare the permissions first. [How Orca updates plugins](https://orca.dev/docs/plugins/overview).
 
----
+A catalog install needs no separate Node.js installation, npm, or build step. Orca provides the worker runtime. The interface follows Orca's language: Russian for a Russian locale, English otherwise.
 
-![A workbook with fills, borders, number formats and a frozen row](docs/images/styled-workbook.png)
+## First run: from search to Markdown
 
-## Install
+1. Open a **copy** of a simple `.xlsx` workbook in Orca. Edits save back to the open file. Searching and copying require no edits.
+2. Click the grid, press **Ctrl+F**, enter a familiar value or part of a formula, and press **Enter**. The editor shows the first match's address and selects the cell if visible. Here `Mint` is at `Stock!A4`. **Next** takes you to `Transit!A4`. Choose **Find more** if the search is incomplete.
+3. Press **Esc**, select a few rows including their headers, then choose **Copy → As Markdown**. Paste into a text editor. The first row becomes the header. For `Stock!A1:B4`, expect:
 
-[Open in Orca](orca://plugins/narimanisakhanov-creator.xlsx-editor?catalog=https://github.com/narimanisakhanov-creator/orca-xlsx-editor.git) — or add the community catalog `https://github.com/stablyai/orca-community-plugins.git`, ref `main`, and install **XLSX Editor** from the list.
-
-From a clone, for development:
-
-```sh
-npm ci
-npm run build
-orca plugin dev load .
+```md
+| Tea | Units |
+| --- | ---: |
+| Jasmine | 48 |
+| Earl Grey | 72 |
+| Mint | 36 |
 ```
 
-Requires Orca `>=1.4.248` and Node.js `>=20.6`.
+![Search for Mint selects Stock!A4, the first of two matches](images/search.png)
 
-## What it does
+## Insert a row
 
-- Opens `.xlsx` and `.xlsm`, every sheet: fills, fonts, borders, alignment, number formats, merged cells, frozen panes, column widths and row heights.
-- Edits values and formulas, clears cells, pastes a block, undoes and redoes.
-- Inserts and deletes rows or columns. Formulas on every sheet, defined names, merges, tables, drawings, filters and relationships are rewritten in one transaction; an unsupported construct refuses the whole edit. Undo and redo survive an accepted save.
-- Searches values and formulas across all sheets (`Ctrl+F`), jumps to a match and continues an incomplete page.
-- Copies a selection as TSV, CSV, Markdown or formatted HTML; exports a sheet to CSV or Markdown.
-- Marks formulas after edits and says cached results may be stale: the editor never recalculates.
-- Hands a table to an agent's terminal in Orca — with a preview and one message of at most 4096 characters.
+In an unprotected copy, select **one cell**, `A4`, and choose **Rows → Insert rows above**. Row 4 becomes blank and `Mint` moves to `A5`. **Undo** restores the original layout. The size of your selection determines how many rows or columns are inserted or deleted.
 
-## How it works
+![The new blank row 4, Mint at A5 and the recalculation warning above the grid](images/insert-row.png)
 
-**Reading.** ExcelJS receives a separate in-memory copy prepared for it: namespaces, CDATA and relationships are normalized and parts it cannot parse are handled safely. The original file is not modified.
+Both images show the editor running in isolated Chromium with synthetic data. [Capture details and a screenshot from Orca](docs/screenshots.md).
 
-**Saving.** Only the touched XML elements change; every other ZIP entry keeps its original compressed bytes. Text values are written inline, so `sharedStrings.xml` is not rewritten. Macros, drawings, charts and pivot caches stay untouched. When a change needs recalculation, `calcChain.xml` is removed and `fullCalcOnLoad="1"` is set.
+## What you can change
 
-**Structural edits.** Rows and columns change transactionally: the whole package and its related parts are checked first, then rewritten and saved. An unsupported formula, a protected sheet or an unresolved relationship refuses the edit with no partial changes. History keeps package snapshots, so undo works even after a save.
+- **Cells.** Edit values and formulas, clear cells, paste blocks of text, undo and redo. Edit a merged range through its top-left cell.
+- **Formatting.** The editor displays existing fills, fonts, borders, alignment, number formats, merges and frozen panes. Replacing a value keeps the cell's style. **There are no controls for changing styles.**
+- **Structure.** Inserting or deleting rows and columns updates supported references, including formulas on other sheets. The editor checks the entire operation first and refuses it if it cannot complete it safely. Undo survives a save, but not a reload.
+- **Copy and export.** Copy a selection as TSV, CSV, Markdown or formatted HTML. Formatted copy checks the 200,000-cell limit and estimates text size first. If either limit is exceeded, the editor stops without trying TSV. Once those checks pass, it tries TSV if the HTML exceeds 8 MiB, merged cells exceed browser limits or writing HTML to the clipboard fails. Sheet export to CSV or Markdown is limited to 200,000 cells.
 
-**Hand-off.** The **To agent** button turns the selection into Markdown or TSV and types it with one `terminal.sendText` call. Text longer than 4096 characters is not sent or trimmed — copy the full text manually instead. Enter is off by default. It adds no capabilities beyond `agent:read` and `terminal:send`.
+## Access and optional agent hand-off
 
-**Language.** The interface follows Orca's UI language: `ru` gives Russian, everything else English.
+**Full access** means more than the two Orca permissions below. The isolated editor frame receives workbook bytes from Orca. A separate `trusted-worker` can read files, use the network and start programs with your privileges. The current worker does not upload the workbook. It handles two actions:
 
-## Limitations
+| Permission | What the plugin does |
+| --- | --- |
+| `agent:read` | Opening **To agent** lists agents in the focused workspace. |
+| `terminal:send` | Pressing **Send** types the sheet name, range and selected data into the chosen terminal as Markdown or TSV. It's text, not an attachment. |
 
-- Formulas are not evaluated; the editor shows the cached result or the formula text.
-- Charts, pivot tables and other drawing objects are not rendered, but are preserved.
-- Structural edits refuse protected sheets, extensions, charts, `INDIRECT`/`OFFSET`, 3D and external references.
-- Formatted copying is limited to 250,000 cells, 8 MiB of HTML and browser limits for merges; TSV remains available.
-- Conditional formatting is preserved but not displayed; a warning appears above the grid.
-- Only `.xlsx` and `.xlsm` are supported; `.xls`, `.xlsb` and `.ods` are not. No network access.
-- The hand-off works in the Orca desktop app only.
+Check the recipient (one may be preselected), the terminal's current input and the preview. **The message includes hidden rows and columns within the selection.** **Formulas as text** affects the hand-off too. **Send immediately (Enter)** is off by default, but typing into a terminal, including a remote shell, can itself have effects. The agent may forward text to its provider.
 
-## Development
+The limit is **4,096 UTF-16 code units** including the header. Longer messages are neither split nor truncated: reduce the selection or copy manually if available. If the result is uncertain, check the terminal first. The plugin does not retry automatically. [Details and limits](SECURITY.md).
+
+## Before working on an original
+
+- The editor **does not recalculate formulas**. It shows a cached value or formula text. After editing, open the copy in Excel, recalculate and verify the results. The warning above the grid can cover the second item when you reopen the **Rows** menu.
+- Structural edits may be refused for protection (even an empty `workbookProtection` element), extensions, charts, external or 3D references, `INDIRECT` or `OFFSET`.
+- Charts, drawings, pivot tables and conditional formatting are not rendered as in Excel. Untouched ZIP entries keep their original compressed bytes on save. The editor does not run `.xlsm` macros or rewrite references inside VBA.
+- `.xls`, `.xlsb` and `.ods` are not supported. Search can report a hidden cell's address without navigating to it.
+
+## Development from a clone
+
+For developers only: Node.js `>=20.6` per [package.json](package.json), npm and the Orca CLI. For catalog generation use a current Node.js LTS with `import.meta.dirname`.
 
 ```sh
 npm ci
@@ -73,15 +75,9 @@ npm test
 npm run build
 npm run check:dist
 orca plugin validate .
-orca plugin check .
-orca plugin test .
+orca plugin inspect .
 ```
 
-`npm test` builds the test workbooks from OOXML strings in the git-ignored `test/fixtures` directory and runs the full Node test suite. `npm run build` regenerates `editor/assets/`; `check:dist` verifies the build without writing. Release: commit the content, create an annotated tag, then write `orca-catalog.json` in a separate commit (the order is documented in `scripts/write-catalog.mjs`).
+`npm test` builds synthetic workbooks under `test/fixtures`. The build updates `editor/assets/`. To run a trusted clone in Orca, review its permissions before using `orca plugin dev load .`. [Release order](scripts/write-catalog.mjs): commit and tag the content, then generate `orca-catalog.json` in a separate commit.
 
-- [Changelog](CHANGELOG.md)
-- [Security and access](SECURITY.md)
-- [Module contract](docs/CONTRACT.md)
-- [MIT license](LICENSE)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
-- [Русская версия](README.md)
+[Module contract](docs/CONTRACT.md) · [Release template](.github/RELEASE_TEMPLATE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

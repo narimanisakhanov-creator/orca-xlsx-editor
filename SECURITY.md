@@ -4,12 +4,14 @@
 
 XLSX Editor runs in two parts, and they hold different power.
 
-**The editor frame** (`sandboxed-ui`) draws a workbook. It receives the file's bytes from Orca and
-hands back new bytes. It never learns the file's path, has no file system, no network, and no
-clipboard API. It is a page inside `orca-plugin-frame://` with `default-src 'self'`.
+**The isolated editor frame** receives workbook bytes from Orca and returns edited bytes through
+Orca's document session. It does not need the file path. Copy uses the document's copy event;
+export asks Orca to show a save dialog. The frame's content policy restricts external requests.
 
-**The worker** (`trusted-worker`, `worker/main.js`) is a Node process. It exists for one reason: the
-**В агента** hand-off, which needs two host APIs the frame cannot call.
+**The worker** (`trusted-worker`, `worker/main.js`) runs outside that frame with **full access**.
+Like other programs running as you, it can read files, use the network and start processes. The
+capabilities below govern Orca APIs, not operating system access. Only install code you trust.
+The current worker implements the **To agent** hand-off; it does not open network connections.
 
 ## The two capabilities
 
@@ -20,17 +22,13 @@ clipboard API. It is a page inside `orca-plugin-frame://` with `default-src 'sel
 
 Both are used only from `worker/main.js`, only inside its two panel handlers, and only after a press.
 
-## What it never does
+## Before you send
 
-- Never reads, writes, or deletes a file. The workbook reaches it as bytes; the path is Orca's.
-- Never opens a network connection. The frame's CSP refuses requests outside the plugin's own files.
-- Never constructs code from strings: the build fails if `eval` or a `Function` constructor appears in
-  anything it emits.
-- Never sends anything on its own. There is no timer, no hook, no event subscription; the worker
-  starts when the frame asks and goes idle when it finishes.
-- Never writes, or saves, a normalized workbook. The parser-only copy built for ExcelJS exists in
-  memory; a save starts from the accepted file's own ZIP entries.
-- Never touches a terminal the person did not pick from the list the plugin itself showed.
+- Opening **To agent** requests the agent list, not a transfer. The menu can preselect the first
+  available terminal. Check the recipient, current terminal input and preview before pressing **Send**.
+- `terminal:send` can type into terminals, including remote shells. Text can have effects even without
+  an extra Enter. Treat cell contents as untrusted input. An agent may forward text to its provider.
+- The current worker handles only the two requests above. File changes go through Orca, not the worker.
 
 ## What the hand-off sends
 
@@ -54,13 +52,14 @@ host call returns `unknown: true` unless its code proves the host refused before
 `not_permitted`, `rate_limited`, `too_large`); after an unknown outcome the person must inspect the
 terminal, and nothing is retried automatically.
 
-`enter` defaults to **false**, so the text lands in the input line for the person to read and send
-themselves. When "Send immediately (Enter)" is ticked, that one call carries `enter: true`. For a
-sendable selection, the preview in the popup is exactly the text that call will contain.
+`enter` defaults to **false**: the worker requests no extra Enter. When "Send immediately (Enter)"
+is ticked, that one call carries `enter: true`. For a sendable selection, the preview in the popup
+is exactly the text that call will contain.
 
-The text is a table: a one-line context header (sheet name and range) followed by the selection as a
-Markdown table or TSV. No cell outside the selection, no formula the person did not ask for, and no
-workbook metadata is included.
+The text is a one-line context header (sheet name and range) followed by the selection as a Markdown
+table or TSV, not a workbook attachment. Check hidden rows and columns within the rectangle. The
+**Formulas as text** setting also applies here. Even with it off, a displayed value can be the
+formula text when there is no cached result.
 
 ## The reading copy
 

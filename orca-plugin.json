@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "xlsx-editor",
   "name": "XLSX Editor",
-  "version": "1.1.5",
-  "description": "Open and edit Excel workbooks in Orca with their formatting: fills, fonts, borders, number formats, merged cells, frozen panes and every sheet. Insert or delete rows and columns with formulas and references updated safely, search the whole workbook, and copy with formatting. Saves in place without touching the parts it did not edit. Hands a selection to an agent in your workspace as a Markdown table or TSV.",
+  "version": "1.1.6",
+  "description": "Edit XLSX and XLSM files in Orca. Search across sheets, insert rows or columns, and copy a range as Markdown.",
   "author": {
     "name": "Nariman Isakhanov",
     "url": "https://github.com/narimanisakhanov-creator"
@@ -53,6 +53,16 @@
       "path": "images/screenshot.png",
       "alt": "A ledger with a painted header, alternating row fills, thin borders and formatted numbers",
       "caption": "Formatting, number formats and frozen panes come from the file"
+    },
+    {
+      "path": "images/search.png",
+      "alt": "Workbook search selects Mint in Stock!A4, the first of two matches across the Stock and Transit sheets.",
+      "caption": "Ctrl+F finds values and formulas across sheets. Editor frame with sample data."
+    },
+    {
+      "path": "images/insert-row.png",
+      "alt": "A blank row now occupies row 4, Mint has moved to A5, and the formula recalculation warning is visible.",
+      "caption": "Rows → Insert rows above moves Mint from A4 to A5. Editor frame with sample data."
     }
   ]
 }
